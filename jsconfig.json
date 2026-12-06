@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
     // Le dice al motor de TS que trabaje con la sintaxis más moderna de JS
-    "module": "ESNext",
+    "module": "NodeNext",
     "target": "ES2022",
-    "moduleResolution": "node",
+    "moduleResolution": "NodeNext",
 
     // ESTAS SON LAS LÍNEAS MÁS IMPORTANTES PARA TU CASO:
     // 1. Mantenemos el chequeo de JS activado para encontrar errores reales.

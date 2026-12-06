@@ -4,7 +4,7 @@ export const DEFAULT_SETTINGS = {
   childName: "Astor",
   age: 2,
   headline: "Dos vueltas alrededor del sol",
-  message: "Vení a mirar las estrellas con nosotros y festejar mis 2 añitos.",
+  message: "Malla\nReposeras\nEquipo de mate", // qué llevar, uno por línea
   date: "2026-12-20",
   startTime: "13:00",
   endTime: "18:00",
