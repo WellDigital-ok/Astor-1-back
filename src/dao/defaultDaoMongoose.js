@@ -21,7 +21,7 @@ export class DaoMongoose {
       .findOne(condition)
       .select({ _id: 0 })
       .lean();
-    if (!serched) throw new ErrorNotFound("Not Found");
+    if (!serched) throw new ErrorNotFound("No encontrado");
     return serched;
   }
 
@@ -30,7 +30,7 @@ export class DaoMongoose {
       .findOne({ id: condition })
       .select({ _id: 0 })
       .lean();
-    if (!serched) throw new ErrorNotFound("Not Found");
+    if (!serched) throw new ErrorNotFound("No encontrado");
     return serched;
   }
 
@@ -49,7 +49,7 @@ export class DaoMongoose {
         projection: { _id: 0 },
       })
       .lean();
-    if (!updater) throw new ErrorNotFound("NOT FOUND");
+    if (!updater) throw new ErrorNotFound("No encontrado");
     delete updater._id;
     return updater;
   }
@@ -62,7 +62,7 @@ export class DaoMongoose {
     const deleted = await this.#modelDb
       .findOneAndDelete({ id: condition }, { projection: { _id: 0 } })
       .lean();
-    if (!deleted) throw new ErrorNotFound("NOT FOUND");
+    if (!deleted) throw new ErrorNotFound("No encontrado");
     delete deleted._id;
     return deleted;
   }

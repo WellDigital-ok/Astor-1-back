@@ -1,53 +1,34 @@
-import Guests from "../../models/entities/Guests.model.js";
+import { parseGuestsPayload } from "../../models/entities/Guests.model.js";
 import { guestsRepository } from "../../repositories/guests.repository.js";
+import { ErrorInvalidArgument } from "../../models/error/errors.model.js";
 
-export async function handlePost(req, res, next) {
-  try {
-    // Esperamos un array de objetos { name, lastName }
-    const payload = Array.isArray(req.body) ? req.body : [];
-
-    if (!payload.length) {
-      return res.status(400).json({
-        message:
-          "Se esperaba un array de invitados con objetos { name, lastName }",
-      });
-    }
-
-    // Función recursiva para ir creando y guardando cada invitado
-    async function createGuestsRecursively(guestsArray, index = 0, acc = []) {
-      if (index >= guestsArray.length) return acc;
-
-      const { name, lastName } = guestsArray[index];
-
-      const guestInstance = new Guests({ name, lastName });
-      const savedGuest = await guestsRepository.add(guestInstance.dto());
-
-      acc.push(savedGuest);
-      return createGuestsRecursively(guestsArray, index + 1, acc);
-    }
-
-    const createdGuests = await createGuestsRecursively(payload);
-
-    // Devolvemos todos los documentos creados
-    return res.status(201).json(createdGuests);
-  } catch (error) {
-    next(error);
+// POST /list (público): RSVP, crea los invitados en orden
+export async function handlePost(req, res) {
+  const guests = parseGuestsPayload(req.body);
+  const created = [];
+  for (const guest of guests) {
+    created.push(await guestsRepository.add(guest));
   }
+  res.status(201).json(created);
 }
 
-export async function handleGet(req, res, next) {
-  try {
-    const guests = await guestsRepository.findMany();
-    res.json(guests);
-  } catch (error) {
-    next(error);
+// GET /list (admin)
+export async function handleGet(req, res) {
+  const guests = await guestsRepository.findMany({}, { sort: { createdAt: 1 } });
+  res.json(guests);
+}
+
+// DELETE /list/:id (admin)
+export async function handleDelete(req, res) {
+  await guestsRepository.deleteOne(req.params.id);
+  res.status(204).end();
+}
+
+// DELETE /list?confirm=true (admin): vacía la lista
+export async function handleDeleteAll(req, res) {
+  if (req.query.confirm !== "true") {
+    throw new ErrorInvalidArgument("Para vaciar la lista agregá ?confirm=true");
   }
-}
-
-export async function handlePut(req, res, next) {
-  //en construccion esta pensado para hacer borrado logico o cambiar el estado de las noticias cuando se incoopore plataformas de pago.
-}
-
-export async function handleDelete(req, res, next) {
-  //en construccion esta pensado para eliminar a futuro noticias
+  const deleted = await guestsRepository.deleteMany({});
+  res.json({ deleted });
 }

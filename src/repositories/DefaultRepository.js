@@ -20,8 +20,8 @@ export class DefaultRepository {
     return this.#dao.findOneById(condition);
   }
 
-  findMany(condition) {
-    return this.#dao.findMany(condition);
+  findMany(condition, options) {
+    return this.#dao.findMany(condition, options);
   }
 
   updateOne(condition, upddata) {

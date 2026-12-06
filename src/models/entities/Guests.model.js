@@ -1,15 +1,18 @@
 import { ErrorInvalidArgument } from "../error/errors.model.js";
 import { Uid } from "../../utils/UiD.js";
 
+export const MAX_GUESTS_PER_REQUEST = 20;
+const MAX_NAME_LENGTH = 60;
+
 export default class Guests {
   #id;
   #name;
   #lastName;
 
-  constructor({ name, lastName }) {
+  constructor({ name, lastName } = {}) {
     this.#id = this.valilastNameId(Uid());
-    this.#name = this.validateName(name);
-    this.#lastName = this.validatelastName(lastName);
+    this.#name = this.validateText(name, "name");
+    this.#lastName = this.validateText(lastName, "lastName");
   }
 
   // Validaciones
@@ -20,18 +23,14 @@ export default class Guests {
     return id;
   }
 
-  validateName(name) {
-    if (!name || typeof name !== "string") {
-      throw new ErrorInvalidArgument("name is required and must be a string");
+  validateText(value, field) {
+    const text = typeof value === "string" ? value.trim() : "";
+    if (!text || text.length > MAX_NAME_LENGTH) {
+      throw new ErrorInvalidArgument(
+        `${field} es obligatorio y debe tener entre 1 y ${MAX_NAME_LENGTH} caracteres`
+      );
     }
-    return name;
-  }
-
-  validatelastName(lastName) {
-    if (lastName && typeof lastName !== "string") {
-      throw new ErrorInvalidArgument("lastName  must be a string");
-    }
-    return lastName;
+    return text;
   }
 
   // Geters
@@ -54,4 +53,20 @@ export default class Guests {
       lastName: this.#lastName,
     };
   }
+}
+
+// Valida el body del RSVP: array de 1..20 invitados. Devuelve los dto ya limpios.
+// Todos los de un mismo envío comparten groupId: el primero es quien confirma y el resto su familia.
+export function parseGuestsPayload(body) {
+  if (
+    !Array.isArray(body) ||
+    body.length < 1 ||
+    body.length > MAX_GUESTS_PER_REQUEST
+  ) {
+    throw new ErrorInvalidArgument(
+      `Se esperaba una lista de 1 a ${MAX_GUESTS_PER_REQUEST} invitados con { name, lastName }`
+    );
+  }
+  const groupId = Uid();
+  return body.map((item) => ({ ...new Guests(item ?? {}).dto(), groupId }));
 }

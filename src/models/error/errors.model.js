@@ -45,3 +45,35 @@ export class ErrorInvalidQuantity extends Error {
     this.description = description;
   }
 }
+
+export class ErrorPayloadTooLarge extends Error {
+  constructor(description) {
+    super();
+    this.tipo = "PAYLOAD_TOO_LARGE";
+    this.description = description;
+  }
+}
+
+export class ErrorTooManyRequests extends Error {
+  constructor(description = "Demasiados intentos, probá de nuevo más tarde") {
+    super();
+    this.tipo = "TOO_MANY_REQUESTS";
+    this.description = description;
+  }
+}
+
+export class ErrorBadGateway extends Error {
+  constructor(description) {
+    super();
+    this.tipo = "BAD_GATEWAY";
+    this.description = description;
+  }
+}
+
+export class ErrorServiceUnavailable extends Error {
+  constructor(description) {
+    super();
+    this.tipo = "SERVICE_UNAVAILABLE";
+    this.description = description;
+  }
+}

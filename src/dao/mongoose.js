@@ -6,5 +6,5 @@ export async function conectar() {
     await mongoose.connect(MONGODB_CNX_STR);
   }
 
-  console.log(`base de dto conectada a ${MONGODB_CNX_STR}`);
+  console.log("base de datos conectada");
 }
