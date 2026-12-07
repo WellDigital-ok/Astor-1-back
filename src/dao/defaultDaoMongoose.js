@@ -34,12 +34,11 @@ export class DaoMongoose {
     return serched;
   }
 
-  async findMany(condition) {
-    const serched = await this.#modelDb
-      .find(condition)
-      .select({ _id: 0 })
-      .lean();
-    return serched;
+  // options: { sort, exclude } — exclude es una proyección de exclusión, ej. { data: 0 }
+  async findMany(condition, { sort, exclude } = {}) {
+    let query = this.#modelDb.find(condition).select({ _id: 0, ...exclude });
+    if (sort) query = query.sort(sort);
+    return query.lean();
   }
 
   async updateOne(condition, data) {
